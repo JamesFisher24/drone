@@ -11,7 +11,7 @@ async def run():
     # For a Pixhawk connected via USB, use a serial connection like "serial:///dev/ttyACM0:57600"
     # For a Raspberry Pi connected to a Pixhawk via UART, it might be "serial:///dev/ttyAMA0:57600"
     print("Waiting for drone to connect...")
-    await drone.connect(system_address="udp://:14540")
+    await drone.connect(system_address="serial:///dev/serial0:57600")
 
     async for state in drone.core.connection_state():
         if state.is_connected:

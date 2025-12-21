@@ -43,13 +43,12 @@ The Raspberry Pi's serial port needs to be configured for MAVLink.
 
 The primary UART will now be available as `/dev/serial0`.
 
-### 2.3. Update the Python Script
+### 2.3. Python Script Configuration
 
-The connection string in `code/telemetry_reader.py` must be updated to use the serial port.
+The connection string in `code/telemetry_reader.py` is configured to use the serial port for communication with the Flight Controller.
 
 *   **File:** `code/telemetry_reader.py`
-*   **Find this line:** `await drone.connect(system_address="udp://:14540")`
-*   **Change it to:** `await drone.connect(system_address="serial:///dev/serial0:57600")`
+*   **Connection String:** `await drone.connect(system_address="serial:///dev/serial0:57600")`
 
 The baud rate (`57600`) must match the corresponding serial port's baud rate in your ArduPilot settings.
 
