@@ -12,7 +12,7 @@ The drone utilizes a "Companion Computer" architecture, which effectively separa
 
 -   **High-Level Controller (The "Brain"):** A **Raspberry Pi Zero 2 W** serves as the drone's brain. It executes the main mission logic, processes camera feeds for AprilTag detection, makes critical navigation decisions, and relays high-level commands to the flight controller.
 -   **Low-Level Controller (The "Spine"):** A **Matek H743-SLIM** Flight Controller, powered by **ArduPilot** firmware, handles all real-time flight operations. This includes stabilizing the drone, managing motor controls, and interpreting essential sensor data such as GPS and IMU readings.
--   **Communication:** The Raspberry Pi and the Flight Controller communicate seamlessly via a **UART** connection using the **MAVLink** protocol, ensuring reliable data exchange between the high-level and low-level systems.
+-   **Communication:** The Raspberry Pi and the Flight Controller communicate seamlessly via a **UART** connection using the **MAVLink** protocol. An HC-12 radio module is also connected to the Raspberry Pi, providing a secondary channel for emergency manual control and telemetry.
 
 For detailed information on hardware connections and wiring, please refer to [HardwareAndWiring.md](reference/HardwareAndWiring.md).
 

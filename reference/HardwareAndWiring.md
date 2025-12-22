@@ -52,6 +52,16 @@ The connection string in `code/telemetry_reader.py` is configured to use the ser
 
 The baud rate (`57600`) must match the corresponding serial port's baud rate in your ArduPilot settings.
 
+### 2.4. HC-12 Radio Wiring
+The HC-12 radio provides a secondary channel for emergency manual control and telemetry.
+
+| Component      | Pin              | Description | Connects to...       |
+| -------------- | ---------------- | ----------- | -------------------- |
+| Raspberry Pi Zero 2 W   | GPIO 23 (Pin 16) | TXD         | HC-12 RXD |
+| Raspberry Pi Zero 2 W   | GPIO 24 (Pin 18) | RXD         | HC-12 TXD |
+| Raspberry Pi Zero 2 W   | Ground (Pin 20)  | GND         | HC-12 GND |
+| Raspberry Pi Zero 2 W   | 5V (Pin 2 or 4)  | VCC         | HC-12 VCC |
+
 ## 3. Drone Component Wiring
 
 ### 3.1. Power System
@@ -71,6 +81,7 @@ The baud rate (`57600`) must match the corresponding serial port's baud rate in 
 | --------------------- | ----------------- | ---------------- | ------------------ | ---------- | ------------------------------------------------------------------------ |
 | Flight Controller     | Motor Signal Pads | ESCs (x4)        | Signal Pin         | DShot/PWM  | Connect the signal wire from each ESC to the corresponding motor pad (M1-M4). |
 | Flight Controller     | UART TX/RX        | GPS Module       | RX/TX Pin          | UART       | For receiving GPS data. Cross TX to RX.                                  |
+| Raspberry Pi Zero 2 W | UART TX/RX        | HC-12 Module     | RX/TX Pin          | UART       | For emergency telemetry and control. Cross TX to RX.                     |
 | Raspberry Pi Zero 2 W          | CSI Port          | Pi Camera        | Ribbon Cable Port  | CSI        | Connects the camera module directly to the Pi.                           |
 | Raspberry Pi Zero 2 W          | GPIO Pins (e.g., 18, 23) | Payload Servos (x2)    | Signal Pin         | PWM        | The servo's signal pin is connected to a GPIO pin for control.           |
 
