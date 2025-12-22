@@ -10,7 +10,7 @@ The drone uses a "Companion Computer" architecture:
 
 The two boards communicate via a UART connection using the MAVLink protocol.
 
-## 2. Companion Computer Setup (Raspberry Pi)
+## 2. Companion Computer Setup (Raspberry Pi Zero 2 W)
 
 ### 2.1. Pi to Flight Controller Wiring
 
@@ -20,13 +20,13 @@ A UART connection is required for MAVLink communication.
 
 | Component      | Pin              | Description | Connects to...       |
 | -------------- | ---------------- | ----------- | -------------------- |
-| Raspberry Pi   | GPIO 14 (Pin 8)  | TXD         | Flight Controller RX |
-| Raspberry Pi   | GPIO 15 (Pin 10) | RXD         | Flight Controller TX |
-| Raspberry Pi   | Ground (Pin 6)   | GND         | Flight Controller GND|
+| Raspberry Pi Zero 2 W   | GPIO 14 (Pin 8)  | TXD         | Flight Controller RX |
+| Raspberry Pi Zero 2 W   | GPIO 15 (Pin 10) | RXD         | Flight Controller TX |
+| Raspberry Pi Zero 2 W   | Ground (Pin 6)   | GND         | Flight Controller GND|
 
 **Important:**
 *   **Common Ground:** All components must share a common ground.
-*   **Power:** The Raspberry Pi should be powered by a dedicated 5V source from the Flight Controller's BEC (Battery Eliminator Circuit), not directly from the battery.
+*   **Power:** The Raspberry Pi Zero 2 W should be powered by a dedicated 5V source from the Flight Controller's BEC (Battery Eliminator Circuit), not directly from the battery.
 
 ### 2.2. Raspberry Pi OS Configuration
 
@@ -60,9 +60,9 @@ The baud rate (`57600`) must match the corresponding serial port's baud rate in 
 | -------------- | ------------ | ------------------ | ------------------ | -------------- | ------------------------------------------------------------------------------- |
 | LiPo Battery   | XT60 Plug    | Flight Controller  | Battery Input Pads | Battery Voltage  | **Check polarity!** Red to `+` (VBAT), Black to `-` (GND).                     |
 | Flight Controller | ESC Power Pads | ESCs (x4)          | Power Input Pads   | Battery Voltage  | Each ESC receives full battery voltage from the FC's power distribution.      |
-| Flight Controller | 5V BEC Output  | Raspberry Pi     | 5V Pin (Pin 2 or 4) | 5V             | Use a regulated 5V output from the FC.                                         |
+| Flight Controller | 5V BEC Output  | Raspberry Pi Zero 2 W     | 5V Pin (Pin 2 or 4) | 5V             | Use a regulated 5V output from the FC.                                         |
 | Flight Controller | 5V BEC Output  | GPS Module       | VCC/5V Pin         | 5V             | Most GPS modules run on 5V.                                                     |
-| Flight Controller | 5V BEC Output  | Payload Servo    | Power Pin          | 5V             | Servos require a stable 5V supply.                                              |
+| Flight Controller | 5V BEC Output  | Payload Servos (x2)    | Power Pin          | 5V             | Servos require a stable 5V supply.                                              |
 | ESCs (x4)         | Motor Pads   | Motors (x4)      | Motor Wires        | Variable AC    | Order doesn't matter initially. Swap any two wires to reverse motor direction.  |
 
 ### 3.2. Signal Connections
@@ -71,7 +71,7 @@ The baud rate (`57600`) must match the corresponding serial port's baud rate in 
 | --------------------- | ----------------- | ---------------- | ------------------ | ---------- | ------------------------------------------------------------------------ |
 | Flight Controller     | Motor Signal Pads | ESCs (x4)        | Signal Pin         | DShot/PWM  | Connect the signal wire from each ESC to the corresponding motor pad (M1-M4). |
 | Flight Controller     | UART TX/RX        | GPS Module       | RX/TX Pin          | UART       | For receiving GPS data. Cross TX to RX.                                  |
-| Raspberry Pi          | CSI Port          | Pi Camera        | Ribbon Cable Port  | CSI        | Connects the camera module directly to the Pi.                           |
-| Raspberry Pi          | GPIO Pin (e.g., 18) | Payload Servo    | Signal Pin         | PWM        | The servo's signal pin is connected to a GPIO pin for control.           |
+| Raspberry Pi Zero 2 W          | CSI Port          | Pi Camera        | Ribbon Cable Port  | CSI        | Connects the camera module directly to the Pi.                           |
+| Raspberry Pi Zero 2 W          | GPIO Pins (e.g., 18, 23) | Payload Servos (x2)    | Signal Pin         | PWM        | The servo's signal pin is connected to a GPIO pin for control.           |
 
 **Reminder:** All components must share a common ground (GND) to function correctly.

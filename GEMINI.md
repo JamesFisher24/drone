@@ -1,54 +1,99 @@
-# **GEMINI.md: Autonomous Delivery Drone**
+# GEMINI.md - Autonomous Delivery Drone Project
 
-## **Project Overview**
+## 1. Project Overview
 
-This project is for building a fully autonomous drone for less than $500. The drone will be capable of navigating between GPS waypoints and performing pick-and-place tasks using computer vision.
+This project aims to design, build, and program a fully autonomous drone for under $500. The primary goal is to perform short-range delivery tasks by navigating to GPS waypoints, identifying a target using computer vision (AprilTags), and actuating a payload gripper.
 
-### Hardware and Wiring
+The project is managed within this directory, containing all relevant documentation, code, and progress tracking.
 
-For detailed instructions on wiring all drone components and configuring the Raspberry Pi, please refer to the comprehensive guide:
-*   [HardwareAndWiring.md](HardwareAndWiring.md)
+- **Proposal:** [Proposal.md](Proposal.md)
+- **Current Progress:** [PROGRESS.md](PROGRESS.md)
 
-The system uses a "Companion Computer" architecture:
-*   **High-Level (Decision Making):** A Raspberry Pi (4, 5, or Zero 2 W) runs the main mission logic, including computer vision tasks.
-*   **Low-Level (Flight Stability):** A dedicated Flight Controller (like Matek H743-SLIM) running ArduPilot firmware handles the real-time flight control.
+## 2. System Architecture
 
-Communication between the Raspberry Pi and the Flight Controller is handled by the MAVLink protocol over a UART connection.
+The drone employs a "Companion Computer" architecture, which separates high-level decision-making from real-time flight control.
 
-The computer vision aspect of the project will use AprilTags for precise landing and navigation. The `AprilTagTestResults.md` file contains a detailed guide and Python code for setting up a Raspberry Pi for this purpose.
+- **High-Level Controller (The "Brain"):** A **Raspberry Pi Zero 2 W** runs the main mission logic. It processes camera feeds to detect AprilTags, makes navigation decisions, and sends high-level commands to the flight controller.
+- **Low-Level Controller (The "Spine"):** A **Matek H743-SLIM** Flight Controller running **ArduPilot** firmware. It executes real-time tasks like stabilizing the drone, managing motors, and interpreting sensor data (GPS, IMU).
+- **Communication:** The Raspberry Pi and the Flight Controller communicate over a **UART** connection using the **MAVLink** protocol.
 
-## **Building and Running**
+For a detailed guide on component connections, see [HardwareAndWiring.md](HardwareAndWiring.md).
 
-As the project is in its early stages, there are no build or run commands yet. The `code` directory is currently empty.
+## 3. Core Software Components
 
-Based on the documentation, the software stack will be:
-*   **OS:** Raspberry Pi OS (Lite)
-*   **Firmware:** ArduPilot (Copter)
-*   **Python Libraries:**
-    *   `DroneKit-Python` or `MAVSDK-Python` for MAVLink communication.
-    *   `OpenCV` for image processing.
-    *   `pupil-apriltags` for efficient AprilTag detection.
-    *   `RPi.GPIO` for controlling the payload mechanism.
+The project's intelligence is primarily driven by two Python scripts.
 
-**Building and Running**
+### 3.1. `code/telemetry_reader.py`
 
-To run the telemetry script:
+This script is responsible for establishing communication with the Flight Controller and reading telemetry data.
 
-1.  **Install MAVSDK-Python:**
+- **Library:** `mavsdk`
+- **Purpose:** Connects to the flight controller via MAVLink to access critical data like GPS position, battery status, and flight mode. This serves as the foundation for autonomous navigation.
+
+### 3.2. `AprilTagTestResults.md` (contains `tag_bot.py`)
+
+This file documents a complete, standalone solution for AprilTag detection and video streaming, intended for integration into the main flight script.
+
+- **Libraries:** `pupil-apriltags`, `opencv-python-headless`, `flask`
+- **Purpose:**
+    1.  Captures video from the Raspberry Pi camera using a GStreamer pipeline.
+    2.  Detects AprilTags in the video feed in real-time.
+    3.  Calculates the 3D pose and distance of the detected tags.
+    4.  Streams the annotated video feed to a web browser for monitoring.
+
+## 4. Setup and Operation
+
+### 4.1. Prerequisites
+
+- Python 3.x
+- Key Python libraries: `mavsdk`, `pupil-apriltags`, `opencv-python`, `flask`, `numpy`
+
+Install dependencies as outlined in `AprilTagTestResults.md`:
+```bash
+# Increase swap to prevent crashes during compilation on Pi Zero
+sudo fallocate -l 2G /swapfile
+sudo chmod 600 /swapfile
+sudo mkswap /swapfile
+sudo swapon /swapfile
+
+# Install system and python libraries
+sudo apt update
+sudo apt install -y python3-pip libopenblas-dev libopencv-dev gstreamer1.0-libcamera
+export CMAKE_BUILD_PARALLEL_LEVEL=1
+pip3 install flask pupil-apriltags opencv-python-headless --break-system-packages
+
+# Clean up swap file
+sudo swapoff /swapfile
+sudo rm /swapfile
+```
+
+### 4.2. Running the Telemetry Reader
+
+This script verifies the MAVLink connection between the Raspberry Pi and the Flight Controller.
+
+1.  **Configure Connection:** Ensure the `system_address` in `code/telemetry_reader.py` matches your setup. For the physical drone, this should be `serial:///dev/serial0:57600`.
+2.  **Run the script:**
     ```bash
-    pip install mavsdk
+    cd code
+    python3 telemetry_reader.py
     ```
-    (Refer to the official MAVSDK-Python documentation for the latest installation instructions and any platform-specific dependencies.)
 
-2.  **Run the Telemetry Script:**
-    Navigate to the project root directory and execute the script:
+### 4.3. Running the Vision Streamer
+
+This script tests the computer vision capabilities.
+
+1.  **Save the code:** The code is documented in `AprilTagTestResults.md`. Save it as `/home/pi/tag_bot.py` on the Raspberry Pi.
+2.  **Run the script:**
     ```bash
-    python code/telemetry_reader.py
+    python3 /home/pi/tag_bot.py
     ```
-    If you are connecting to a physical flight controller via serial, you will need to modify the `system_address` in `telemetry_reader.py` accordingly (e.g., `serial:///dev/ttyACM0:57600`). For SITL (Software In The Loop) simulation, `udp://:14540` is generally correct.
+3.  **View the feed:** Open a web browser on a device on the same network and navigate to `http://<RASPBERRY_PI_IP>:5000`.
 
-## **Development Conventions**
+## 5. Legal and Safety Compliance
 
-*   The project is being developed with a strong emphasis on documentation, as evidenced by the detailed markdown files.
-*   The Python code in `AprilTagTestResults.md` follows good practices, including using classes for hardware abstraction and providing detailed setup instructions.
-*   The project aims for a modular design, separating high-level logic on the companion computer from the real-time tasks of the flight controller.
+All flight operations must adhere to local and federal laws.
+
+- **Jurisdiction:** United States (FAA) and State of Kansas.
+- **Key Requirements:** The operator must possess a **TRUST Certificate**, the drone must be **registered with the FAA**, and it must broadcast **Remote ID**. All flights must be conducted under **Visual Line of Sight (VLOS)** rules.
+
+For a complete checklist and details, refer to the [LegalRequirements.md](LegalRequirements.md) file.
