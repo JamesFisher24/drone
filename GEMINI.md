@@ -6,8 +6,8 @@ This project aims to design, build, and program a fully autonomous drone for und
 
 The project is managed within this directory, containing all relevant documentation, code, and progress tracking.
 
-- **Proposal:** [Proposal.md](Proposal.md)
-- **Current Progress:** [PROGRESS.md](PROGRESS.md)
+- **Proposal:** [Proposal.md](reference/Proposal.md)
+- **Current Progress:** [PROGRESS.md](reference/PROGRESS.md)
 
 ## 2. System Architecture
 
@@ -17,7 +17,7 @@ The drone employs a "Companion Computer" architecture, which separates high-leve
 - **Low-Level Controller (The "Spine"):** A **Matek H743-SLIM** Flight Controller running **ArduPilot** firmware. It executes real-time tasks like stabilizing the drone, managing motors, and interpreting sensor data (GPS, IMU).
 - **Communication:** The Raspberry Pi and the Flight Controller communicate over a **UART** connection using the **MAVLink** protocol.
 
-For a detailed guide on component connections, see [HardwareAndWiring.md](HardwareAndWiring.md).
+For a detailed guide on component connections, see [HardwareAndWiring.md](reference/HardwareAndWiring.md).
 
 ## 3. Core Software Components
 
@@ -30,7 +30,7 @@ This script is responsible for establishing communication with the Flight Contro
 - **Library:** `mavsdk`
 - **Purpose:** Connects to the flight controller via MAVLink to access critical data like GPS position, battery status, and flight mode. This serves as the foundation for autonomous navigation.
 
-### 3.2. `AprilTagTestResults.md` (contains `tag_bot.py`)
+### 3.2. `reference/AprilTagTestResults.md` (contains `tag_bot.py`)
 
 This file documents a complete, standalone solution for AprilTag detection and video streaming, intended for integration into the main flight script.
 
@@ -48,7 +48,7 @@ This file documents a complete, standalone solution for AprilTag detection and v
 - Python 3.x
 - Key Python libraries: `mavsdk`, `pupil-apriltags`, `opencv-python`, `flask`, `numpy`
 
-Install dependencies as outlined in `AprilTagTestResults.md`:
+Install dependencies as outlined in `reference/AprilTagTestResults.md`:
 ```bash
 # Increase swap to prevent crashes during compilation on Pi Zero
 sudo fallocate -l 2G /swapfile
@@ -82,7 +82,7 @@ This script verifies the MAVLink connection between the Raspberry Pi and the Fli
 
 This script tests the computer vision capabilities.
 
-1.  **Save the code:** The code is documented in `AprilTagTestResults.md`. Save it as `/home/pi/tag_bot.py` on the Raspberry Pi.
+1.  **Save the code:** The code is documented in `reference/AprilTagTestResults.md`. Save it as `/home/pi/tag_bot.py` on the Raspberry Pi.
 2.  **Run the script:**
     ```bash
     python3 /home/pi/tag_bot.py
@@ -96,4 +96,4 @@ All flight operations must adhere to local and federal laws.
 - **Jurisdiction:** United States (FAA) and State of Kansas.
 - **Key Requirements:** The operator must possess a **TRUST Certificate**, the drone must be **registered with the FAA**, and it must broadcast **Remote ID**. All flights must be conducted under **Visual Line of Sight (VLOS)** rules.
 
-For a complete checklist and details, refer to the [LegalRequirements.md](LegalRequirements.md) file.
+For a complete checklist and details, refer to the [LegalRequirements.md](reference/LegalRequirements.md) file.
