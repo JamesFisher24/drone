@@ -19,7 +19,7 @@ The drone employs a "Companion Computer" architecture, which separates high-leve
 
 For a detailed guide on component connections, see [HardwareAndWiring.md](reference/HardwareAndWiring.md).
 
-## 3. Core Software Components
+## 3. Core Software Compomponents
 
 The project's intelligence is primarily driven by two Python scripts.
 
