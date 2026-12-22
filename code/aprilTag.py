@@ -87,9 +87,10 @@ def process_frame():
                                      estimate_tag_pose=True, 
                                      camera_params=CAMERA_PARAMS, 
                                      tag_size=TAG_SIZE_METERS)
+        if detections:
+            tag = detections[0] # Assuming only one tag is visible
+            # 3. Draw and Calculate Telemetry
 
-        # 3. Draw and Calculate Telemetry
-        for tag in detections:
             # Draw Bounding Box
             pts = tag.corners.reshape((-1, 1, 2)).astype(int)
             cv2.polylines(frame, [pts], True, (0, 255, 0), 2)
@@ -102,10 +103,10 @@ def process_frame():
             
             # Label the tag with ID and Distance
             label = f"ID:{tag.tag_id} D:{dist_meters:.2f}m"
-            
+        
             # Draw Text Background
             cv2.rectangle(frame, (pts[0][0][0], pts[0][0][1] - 20), 
-                                 (pts[0][0][0] + 150, pts[0][0][1]), (0,0,0), -1)
+                                    (pts[0][0][0] + 150, pts[0][0][1]), (0,0,0), -1)
             cv2.putText(frame, label, (pts[0][0][0], pts[0][0][1] - 5),
                         cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 255, 0), 2)
 

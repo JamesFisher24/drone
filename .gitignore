@@ -1,0 +1,20 @@
+# macOS
+.DS_Store
+
+# Python environments & caches
+.venv/
+code/.venv/
+__pycache__/
+*.py[cod]
+
+# Runtime captures & logs
+*.avi
+image_*.jpg
+video_*.avi
+servo_logs.csv
+scans/
+
+# Local scratch & unused files
+GEMINI.md
+map.html
+e32Configuration.py

@@ -1,32 +1,21 @@
 # Project Progress
 
-This document tracks the progress of the autonomous delivery drone project, covering hardware, software, and documentation milestones.
+Milestone record for the Benedictine College Discovery Project — Autonomous Delivery Drone (<$500).
 
 ## 1. Project Setup & Planning
-- [x] Basic plan outlined
-- [x] All necessary parts ordered
+- [x] Project proposal approved & college Discovery Project funded ($485 BOM)
+- [x] All components sourced and received
 
-## 2. Hardware
-- [ ] All parts received
-- [ ] Flight Controller (FC) acquired
-- [ ] Raspberry Pi Zero 2 W (Companion Computer) acquired and set up
-- [ ] Payload servos (x2) acquired and set up
-- [ ] All drone components wired according to `HardwareAndWiring.md`
-- [ ] Initial power-up and basic component checks completed
+## 2. Hardware & Airframe
+- [x] Quadcopter assembled (Matek H743-SLIM, 4-in-1 ESC, 4× BLDC motors, GPS, Remote ID)
+- [x] Raspberry Pi Zero 2 W + Pi Camera Module 3 mounted and wired over UART MAVLink
+- [x] ESP32 2.4 GHz Wi-Fi MAVLink telemetry link integrated (replacing initial HC-12 prototype)
+- [x] Camera tilt servo (GPIO 25) and payload gripper servo (GPIO 23) integrated
+- [x] Thrust-vs-power bench testing completed (2.3 kg measured max carrying capacity)
 
-## 3. Firmware
-- [ ] ArduPilot firmware flashed to Flight Controller
-- [ ] Flight Controller basic configuration completed
-
-## 4. Software
-- [x] AprilTag detection and streaming tested on Raspberry Pi (refer to `AprilTagTestResults.md`)
-- [ ] MAVSDK-Python or DroneKit-Python installed
-- [ ] `telemetry_reader.py` tested with Flight Controller (physical or SITL)
-- [ ] OpenCV and pupil-apriltags installed and configured for main mission logic
-- [ ] RPi.GPIO installed and tested for payload control
-
-## 5. Documentation
-- [x] `GEMINI.md` (Project Overview) created
-- [x] `HardwareAndWiring.md` (Hardware and Wiring Guide) started/planned
-- [x] `AprilTagTestResults.md` (AprilTag Testing) completed
-- [ ] `PROGRESS.md` (this file) maintained regularly
+## 3. Firmware & Software
+- [x] ArduPilot configured and flight-tuned on Matek H743-SLIM
+- [x] AprilTag (`tag36h11`) detection, 3D pose estimation, and Flask MJPEG streaming implemented
+- [x] `pymavlink` `SERVO_OUTPUT_RAW` mode switching and `LANDING_TARGET` precision-landing pipeline implemented in `code/drone.py`
+- [x] Autonomous flight testing completed with live dual-can payload
+- [x] Presented at Benedictine College Discovery Day

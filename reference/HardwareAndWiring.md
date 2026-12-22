@@ -1,88 +1,80 @@
 # Hardware and Wiring Guide
 
-This document provides a comprehensive guide to the hardware setup and wiring for the autonomous delivery drone project.
+Hardware setup, power distribution, and signal wiring for the Autonomous Delivery Drone.
 
 ## 1. System Architecture Overview
 
-The drone uses a "Companion Computer" architecture:
-*   **Flight Controller (FC):** The central hub for real-time flight control, power distribution, and motor control.
-*   **Companion Computer (Raspberry Pi Zero 2 W):** Runs the high-level mission logic, including computer vision and navigation.
-
-The two boards communicate via a UART connection using the MAVLink protocol.
+The drone uses a two-tier **Companion Computer** architecture:
+- **Flight Controller (Matek H743-SLIM / ArduPilot):** Handles real-time flight stabilization, GPS waypoint navigation, motor outputs, and FAA Remote ID.
+- **Companion Computer (Raspberry Pi Zero 2 W):** Runs onboard Python vision (AprilTags), payload/camera servo actuation, and live video streaming.
+- **Telemetry Link (ESP32 2.4 GHz Wi-Fi):** Bridges MAVLink telemetry between the flight controller and ground control station.
 
 ## 2. Companion Computer Setup (Raspberry Pi Zero 2 W)
 
-### 2.1. Pi to Flight Controller Wiring
+### 2.1. Pi to Flight Controller Wiring (UART MAVLink)
 
-A UART connection is required for MAVLink communication.
+Connect TX → RX and RX → TX with a shared ground:
 
-**Key Principle:** The Transmit (TX) pin of one device must connect to the Receive (RX) pin of the other.
+| Component | Pin | Description | Connects To |
+| --- | --- | --- | --- |
+| Raspberry Pi Zero 2 W | GPIO 14 (Pin 8) | TXD | Flight Controller RX |
+| Raspberry Pi Zero 2 W | GPIO 15 (Pin 10) | RXD | Flight Controller TX |
+| Raspberry Pi Zero 2 W | Ground (Pin 6) | GND | Flight Controller GND |
 
-| Component      | Pin              | Description | Connects to...       |
-| -------------- | ---------------- | ----------- | -------------------- |
-| Raspberry Pi Zero 2 W   | GPIO 14 (Pin 8)  | TXD         | Flight Controller RX |
-| Raspberry Pi Zero 2 W   | GPIO 15 (Pin 10) | RXD         | Flight Controller TX |
-| Raspberry Pi Zero 2 W   | Ground (Pin 6)   | GND         | Flight Controller GND|
+- **Power:** Power the Raspberry Pi Zero 2 W from a regulated 5V BEC output on the flight controller, not directly from the LiPo battery.
 
-**Important:**
-*   **Common Ground:** All components must share a common ground.
-*   **Power:** The Raspberry Pi Zero 2 W should be powered by a dedicated 5V source from the Flight Controller's BEC (Battery Eliminator Circuit), not directly from the battery.
+### 2.2. Raspberry Pi OS Serial Configuration
 
-### 2.2. Raspberry Pi OS Configuration
+1. Run `sudo raspi-config` → `3 Interface Options` → `I6 Serial Port`.
+2. Login shell accessible over serial: **No**.
+3. Serial port hardware enabled: **Yes**.
+4. Reboot. The UART interface is available at `/dev/serial0`.
 
-The Raspberry Pi's serial port needs to be configured for MAVLink.
+### 2.3. Software Connection (`code/drone.py`)
 
-1.  **Run `raspi-config`:**
-    ```bash
-    sudo raspi-config
-    ```
-2.  Go to `3 Interface Options` -> `I6 Serial Port`.
-3.  When asked "Would you like a login shell to be accessible over serial?", answer **No**.
-4.  When asked "Would you like the serial port hardware to be enabled?", answer **Yes**.
-5.  Exit `raspi-config` and reboot.
+`code/drone.py` connects to ArduPilot using `pymavlink`:
 
-The primary UART will now be available as `/dev/serial0`.
+- **Port:** `/dev/serial0`
+- **Baud Rate:** `57600` (must match the configured ArduPilot `SERIALx_BAUD` and `SERIALx_PROTOCOL = 2` for MAVLink 2)
+- **Control Channels (`SERVO_OUTPUT_RAW`):**
+  - `servo8_raw`: Mode switch (`1300` = video, `1500` = image, `1700` = apriltag)
+  - `servo10_raw`: Camera tilt angle (non-AprilTag modes)
+  - `servo11_raw`: Payload gripper (`1000` = open, `1200` = closed)
 
-### 2.3. Python Script Configuration
+### 2.4. ESP32 2.4 GHz Wi-Fi MAVLink Telemetry
 
-The connection string in `code/telemetry_reader.py` is configured to use the serial port for communication with the Flight Controller.
+An ESP32 module connects directly to a dedicated UART on the flight controller to provide 2.4 GHz Wi-Fi MAVLink telemetry to the ground control station independently of the Raspberry Pi.
 
-*   **File:** `code/telemetry_reader.py`
-*   **Connection String:** `await drone.connect(system_address="serial:///dev/serial0:57600")`
+| Component | Pin | Description | Connects To |
+| --- | --- | --- | --- |
+| Flight Controller | UART TX (e.g., TX2) | TXD | ESP32 RX |
+| Flight Controller | UART RX (e.g., RX2) | RXD | ESP32 TX |
+| Flight Controller | Ground | GND | ESP32 GND |
+| Flight Controller | 5V BEC | VCC | ESP32 5V/VIN |
 
-The baud rate (`57600`) must match the corresponding serial port's baud rate in your ArduPilot settings.
+Configure the corresponding ArduPilot serial port for **MAVLink 2** (`SERIALx_PROTOCOL = 2`) at the baud rate configured on the ESP32 bridge.
 
-### 2.4. HC-12 Radio Wiring
-The HC-12 radio provides a secondary channel for emergency manual control and telemetry.
-
-| Component      | Pin              | Description | Connects to...       |
-| -------------- | ---------------- | ----------- | -------------------- |
-| Raspberry Pi Zero 2 W   | GPIO 23 (Pin 16) | TXD         | HC-12 RXD |
-| Raspberry Pi Zero 2 W   | GPIO 24 (Pin 18) | RXD         | HC-12 TXD |
-| Raspberry Pi Zero 2 W   | Ground (Pin 20)  | GND         | HC-12 GND |
-| Raspberry Pi Zero 2 W   | 5V (Pin 2 or 4)  | VCC         | HC-12 VCC |
-
-## 3. Drone Component Wiring
+## 3. Drone Power & Signal Connections
 
 ### 3.1. Power System
 
-| From Component | From Pad/Pin | To Component       | To Pad/Pin         | Voltage        | Notes                                                                           |
-| -------------- | ------------ | ------------------ | ------------------ | -------------- | ------------------------------------------------------------------------------- |
-| LiPo Battery   | XT60 Plug    | Flight Controller  | Battery Input Pads | Battery Voltage  | **Check polarity!** Red to `+` (VBAT), Black to `-` (GND).                     |
-| Flight Controller | ESC Power Pads | ESCs (x4)          | Power Input Pads   | Battery Voltage  | Each ESC receives full battery voltage from the FC's power distribution.      |
-| Flight Controller | 5V BEC Output  | Raspberry Pi Zero 2 W     | 5V Pin (Pin 2 or 4) | 5V             | Use a regulated 5V output from the FC.                                         |
-| Flight Controller | 5V BEC Output  | GPS Module       | VCC/5V Pin         | 5V             | Most GPS modules run on 5V.                                                     |
-| Flight Controller | 5V BEC Output  | Payload Servos (x2)    | Power Pin          | 5V             | Servos require a stable 5V supply.                                              |
-| ESCs (x4)         | Motor Pads   | Motors (x4)      | Motor Wires        | Variable AC    | Order doesn't matter initially. Swap any two wires to reverse motor direction.  |
+| From | Pad / Pin | To | Pad / Pin | Voltage | Notes |
+| --- | --- | --- | --- | --- | --- |
+| LiPo Battery | XT60 Plug | Flight Controller / 4-in-1 ESC | VBAT / GND | Battery Voltage | Verify polarity before power-up. |
+| Flight Controller | 5V BEC | Raspberry Pi Zero 2 W | 5V (Pin 2/4) | 5V | Regulated 5V supply. |
+| Flight Controller | 5V BEC | GPS Module & ESP32 | VCC / 5V | 5V | Shared ground required. |
+| Flight Controller | 5V BEC | Camera & Gripper Servos | Power | 5V | Regulated servo rail. |
+| 4-in-1 ESC | Motor Pads | Brushless Motors (×4) | Motor Leads | 3-Phase AC | Swap any two leads or reverse in BLHeli/ArduPilot to set spin direction. |
 
 ### 3.2. Signal Connections
 
-| From Component        | From Pad/Pin      | To Component     | To Pad/Pin         | Protocol   | Notes                                                                    |
-| --------------------- | ----------------- | ---------------- | ------------------ | ---------- | ------------------------------------------------------------------------ |
-| Flight Controller     | Motor Signal Pads | ESCs (x4)        | Signal Pin         | DShot/PWM  | Connect the signal wire from each ESC to the corresponding motor pad (M1-M4). |
-| Flight Controller     | UART TX/RX        | GPS Module       | RX/TX Pin          | UART       | For receiving GPS data. Cross TX to RX.                                  |
-| Raspberry Pi Zero 2 W | UART TX/RX        | HC-12 Module     | RX/TX Pin          | UART       | For emergency telemetry and control. Cross TX to RX.                     |
-| Raspberry Pi Zero 2 W          | CSI Port          | Pi Camera        | Ribbon Cable Port  | CSI        | Connects the camera module directly to the Pi.                           |
-| Raspberry Pi Zero 2 W          | GPIO Pins (e.g., 18, 23) | Payload Servos (x2)    | Signal Pin         | PWM        | The servo's signal pin is connected to a GPIO pin for control.           |
+| From | Pin | To | Pin | Protocol | Notes |
+| --- | --- | --- | --- | --- | --- |
+| Flight Controller | M1–M4 | 4-in-1 ESC | Signal 1–4 | DShot / PWM | Motor outputs. |
+| Flight Controller | UART TX/RX | GPS Module | RX/TX | UART | Cross TX to RX. |
+| Flight Controller | UART TX/RX | ESP32 Telemetry | RX/TX | UART (MAVLink 2) | 2.4 GHz Wi-Fi ground telemetry. |
+| Raspberry Pi Zero 2 W | CSI Port | Pi Camera Module 3 | CSI Ribbon | CSI | Video capture via `libcamerasrc`. |
+| Raspberry Pi Zero 2 W | GPIO 25 | Camera Tilt Servo | Signal | Hardware PWM (`pigpio`) | Aimed downward in AprilTag mode. |
+| Raspberry Pi Zero 2 W | GPIO 23 | Payload Gripper Servo | Signal | Hardware PWM (`pigpio`) | Opens/closes on channel 11. |
 
-**Reminder:** All components must share a common ground (GND) to function correctly.
+All subsystems must share a common ground (GND).
